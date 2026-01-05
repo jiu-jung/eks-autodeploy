@@ -12,7 +12,10 @@ Docker Hub 이미지를 기반으로:
 “**Docker pull → ECR push → Kubernetes manifest 자동 생성 → kubectl apply → ALB 라우팅**”  
 E2E 워크플로우를 한 번에 재현할 수 있도록 구성했습니다.
 
+<br/>
+
 ---
+
 
 ## 🧱 Tech Stack
 
@@ -30,6 +33,9 @@ E2E 워크플로우를 한 번에 재현할 수 있도록 구성했습니다.
 
 - `eksctl`, `kubectl`, `helm`, `aws-cli`, `docker`
 - Bash Shell Script
+
+<br/>
+
 
 ---
 
@@ -55,6 +61,10 @@ eks-ecr-k8s-autodeploy-demo/
 
 > 실제 service-a.yaml, service-b.yaml, service-c.yaml, ingress.yaml은 02-generate-manifests.sh 실행 시 manifests/ 아래에 생성됩니다.
 
+<br/>
+
+---
+
 ## 🧩 Architecture
 
 EKS + ECR + ALB Path-based Routing 구조를 단순화하면 다음과 같습니다.
@@ -63,6 +73,11 @@ EKS + ECR + ALB Path-based Routing 구조를 단순화하면 다음과 같습니
 - EKS: 3개의 Deployment(Pod) + 3개의 ClusterIP Service
 - Ingress: /a, /b, /c 경로에 따라 각 Service로 라우팅
 - AWS Load Balancer Controller: Ingress 리소스를 감지 → ALB 생성 및 설정 자동화
+
+
+<br/>
+
+---
 
 ## ⚙️ Prerequisites
 
@@ -75,6 +90,10 @@ EKS + ECR + ALB Path-based Routing 구조를 단순화하면 다음과 같습니
 - docker
 - AWS 계정 및 IAM 권한
   - EKS, ECR, IAM Policy, ALB 등을 생성할 수 있는 권한 필요
+
+<br/>
+
+---
 
 ## 🔧 1. 공통 환경 변수 설정 (`config/env.sh`)
 
@@ -99,6 +118,8 @@ echo "[config/env.sh] 공통 환경 변수 로드 완료"
 
 - `AWS_ACCOUNT_ID`와 `VPC_ID`는 반드시 본인 계정에 맞게 수정해야 합니다.
 - 이 파일만 수정하면 `infra-create.sh`와 `00-common-env.sh` 모두에 반영됩니다.
+
+<br/>
 
 ---
 
@@ -126,6 +147,8 @@ chmod +x infra-create.sh
 kubectl get nodes
 kubectl get deployment -n kube-system aws-load-balancer-controller
 ```
+
+<br/>
 
 ---
 
@@ -171,6 +194,9 @@ echo "SERVICE_C_URI     = $SERVICE_C_URI"
 여기서는 **서비스(ECR Repo 이름, Docker Hub Source 이미지)**를 정의합니다.
 필요하면 `service-d` 등을 추가해 쉽게 확장할 수 있습니다.
 
+<br/>
+
+
 ---
 
 ## 🚀 4. One-click Application Deploy (`scripts/deploy-all.sh`)
@@ -209,6 +235,9 @@ chmod +x *.sh
    - `kubectl apply -f`로 위 YAML들을 클러스터에 배포
    - `kubectl get pods`, `kubectl get svc`, `kubectl get ingress`로 상태 출력
 
+<br/>
+
+
 ---
 
 ## 📜 Scripts 설명
@@ -222,6 +251,9 @@ chmod +x *.sh
 | `02-generate-manifests.sh` | `scripts/` | Deployment/Service/Ingress YAML 파일을 `manifests/`에 자동 생성 |
 | `03-deploy.sh`             | `scripts/` | `kubectl apply`로 K8s 리소스 전체 배포 + 상태 조회              |
 | `deploy-all.sh`            | `scripts/` | 위 3개 스크립트를 순차 실행하는 **원클릭 파이프라인**           |
+
+<br/>
+
 
 ---
 
@@ -251,6 +283,9 @@ http://<ALB-DNS>/c
 - `/a` → `service-a` (`nginxdemos/hello`)
 - `/b` → `service-b` (`hashicorp/http-echo` with `"Hello from Service B"`)
 - `/c` → `service-c` (`hashicorp/http-echo` with `"Hello from Service C"`)
+
+<br/>
+
 
 ---
 
